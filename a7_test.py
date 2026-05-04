@@ -168,6 +168,26 @@ def test_sixes():
     test_a_hand([6,6,1,2,3], a7.Rules.SIXES, 12)
     print_testing('end')
 
+def test_large_straight():
+    print_testing('start')
+    # [1,2,3,4,5] as Large Straight should yield 40 points
+    test_a_hand([1,2,3,4,5], a7.Rules.LG_STRAIGHT, 40)
+    # [2,3,4,5,6] as Large Straight should yield 40 points
+    test_a_hand([2,3,4,5,6], a7.Rules.LG_STRAIGHT, 40)
+    # [2,3,4,4,6] as Large Straight should yield 0 points
+    test_a_hand([2,3,4,4,6], a7.Rules.LG_STRAIGHT, 0)
+    print_testing('end')
+
+def test_yahtzee():
+    print_testing('start')
+    # [1,1,1,1,1] as Yahtzee should yield 50 points
+    test_a_hand([1,1,1,1,1], a7.Rules.YAHTZEE, a7.Rules.YAHTZEE_PTS)
+    # [6,6,6,6,6] as Yahtzee should yield 50 points
+    test_a_hand([6,6,6,6,6], a7.Rules.YAHTZEE, a7.Rules.YAHTZEE_PTS)
+    # [1,1,1,1,2] as Yahtzee should yield 0 points
+    test_a_hand([1,1,1,1,2], a7.Rules.YAHTZEE, 0)
+    print_testing('end')
+
 if __name__ == '__main__':
 
     # you can turn printing back on if you want to see the dice,
@@ -187,5 +207,5 @@ if __name__ == '__main__':
     test_4ofakind()
     test_full_house()
     test_small_straight()
-    # test_large_straight()
-    # test_yahtzee()
+    test_large_straight()
+    test_yahtzee()
