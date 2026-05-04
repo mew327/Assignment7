@@ -41,8 +41,8 @@ class Rules():
     THREE_OF_A_KIND_STREAK = 3
     FOUR_OF_A_KIND_STREAK = 4
     YAHTZEE_STREAK = 5
-    SM_STRAIGHT_LISTS = [[1,2,3,4],[2,3,4,5],[3,4,5,6]]
-    LG_STRAIGHT_LISTS = [[1,2,3,4,5],[2,3,4,5,6]]
+    SM_STRAIGHT_SETS = [{1,2,3,4},{2,3,4,5},{3,4,5,6}]
+    LG_STRAIGHT_SETS = [{1,2,3,4,5},{2,3,4,5,6}]
     # STUDENTS: Notice that
     # CHANCE has the value 0 above, and CHANCE  goes in location [0]
     # ...
@@ -352,33 +352,38 @@ class Sm_Straight(Category):
         assert index == ruleNum, "index must be " + str(ruleNum)
         super().__init__(index)
 
-    def listUniqueNum(self, hand):
+    def getUniqueNum(self, hand):
         """
         Keeps track of every unique number rolled in the hand in a set.
         """
-        numList = []
+        numSet = set()
         dice = hand.get_dice()
         for x in dice:
-            if x.value not in numList:
-                numList.append(x.value)
-        numList.sort()
-        return numList
+            numSet.add(x.value)
+        return numSet
 
-    def score(self, hand, possibleLists = Rules.SM_STRAIGHT_LISTS +
-        Rules.LG_STRAIGHT_LISTS, pts = Rules.SM_STRAIGHT_PTS):
+    def score(self, hand, possibleSets = Rules.SM_STRAIGHT_SETS +
+        Rules.LG_STRAIGHT_SETS, pts = Rules.SM_STRAIGHT_PTS):
         """
         When Small Straight is scored, the score will be 0 if there is
         not a sequence of 4 dice values or 30 if there exists a sequence of 4
         dice values in the hand. The method will check if the conditions are met
         and score section accordingly.
         """
-        values = self.listUniqueNum(hand)
-        if(values in possibleLists):
-            self.points = pts
-            self.is_filled = True
-        else:
-            self.points = 0
-            self.is_filled = True
+        values = self.getUniqueNum(hand)
+        for set in possibleSets:
+            found = True
+            for num in set:
+                if num not in values:
+                    found = False
+                    break
+
+            if(found == True):
+                self.points = pts
+                self.is_filled = True
+                return None
+        self.points = 0
+        self.is_filled = True
 
 class Lg_Straight(Sm_Straight):
     """
@@ -395,7 +400,7 @@ class Lg_Straight(Sm_Straight):
         values in the hand. The method will check if the conditions are met
         and award points accordingly.
         """
-        super().score(hand, Rules.LG_STRAIGHT_LISTS, Rules.LG_STRAIGHT_PTS)
+        super().score(hand, Rules.LG_STRAIGHT_SETS, Rules.LG_STRAIGHT_PTS)
 
 class Yahtzee(Three_Of_A_Kind):
     """
