@@ -40,7 +40,9 @@ class Rules():
     # your new class attributes here:
     THREE_OF_A_KIND_STREAK = 3
     FOUR_OF_A_KIND_STREAK = 4
-
+    YAHTZEE_STREAK = 5
+    SM_STRAIGHT_LISTS = [[1,2,3,4],[2,3,4,5],[3,4,5,6]]
+    LG_STRAIGHT_LISTS = [[1,2,3,4,5],[2,3,4,5,6]]
     # STUDENTS: Notice that
     # CHANCE has the value 0 above, and CHANCE  goes in location [0]
     # ...
@@ -307,8 +309,7 @@ class Four_Of_A_Kind(Three_Of_A_Kind):
     the hand.
     """
     def __init__(self, index):
-        ruleNum = Rules.FOUR_OF_A_KIND
-        super().__init__(index, ruleNum)
+        super().__init__(index, Rules.FOUR_OF_A_KIND)
 
     def score(self, hand):
         """
@@ -325,8 +326,7 @@ class Full_House(Three_Of_A_Kind):
     number meets the criteria to count for Full House. The score is 25 points.
     """
     def __init__(self, index):
-        ruleNum = Rules.FULL_HOUSE
-        super().__init__(index, ruleNum)
+        super().__init__(index, Rules.FULL_HOUSE)
 
     def score(self, hand):
         """
@@ -337,35 +337,79 @@ class Full_House(Three_Of_A_Kind):
         """
         values = super().track(hand)
         if(3 in values and 2 in values):
-            self.points = 25
+            self.points = Rules.FULL_HOUSE_PTS
             self.is_filled = True
         else:
             self.points = 0
             self.is_filled = True
 
-class Sm_Straight(Three_Of_A_Kind):
+class Sm_Straight(Category):
     """
     Any hand that contains a sequence of 4 dice values meets the criteria to
     count for Small Straight. The score for this is 30 points.
     """
-    def __init__(self, index):
-        ruleNum = Rules.SM_STRAIGHT
-        super().__init__(index, ruleNum)
+    def __init__(self, index, ruleNum = Rules.SM_STRAIGHT):
+        assert index == ruleNum, "index must be " + str(ruleNum)
+        super().__init__(index)
 
-    def score(self, hand):
+    def listUniqueNum(self, hand):
+        """
+        Keeps track of every unique number rolled in the hand in a set.
+        """
+        numList = []
+        dice = hand.get_dice()
+        for x in dice:
+            if x.value not in numList:
+                numList.append(x.value)
+        numList.sort()
+        return numList
+
+    def score(self, hand, possibleLists = Rules.SM_STRAIGHT_LISTS +
+        Rules.LG_STRAIGHT_LISTS, pts = Rules.SM_STRAIGHT_PTS):
         """
         When Small Straight is scored, the score will be 0 if there is
         not a sequence of 4 dice values or 30 if there exists a sequence of 4
         dice values in the hand. The method will check if the conditions are met
         and score section accordingly.
         """
-        values = super().track(hand)
-        if(values == [1,1,1,1,0] or values == [0,1,1,1,1]):
-            self.points = 30
+        values = self.listUniqueNum(hand)
+        if(values in possibleLists):
+            self.points = pts
             self.is_filled = True
         else:
             self.points = 0
             self.is_filled = True
+
+class Lg_Straight(Sm_Straight):
+    """
+    Any hand that contains a sequence of 5 dice values meets the criteria to
+    count for Large Straight. The score for this is 40 points.
+    """
+    def __init__(self, index):
+        super().__init__(index, Rules.LG_STRAIGHT)
+
+    def score(self, hand):
+        """
+        When a Large Straight is scored, the score will be 0 if ther eis not a
+        sequence of 5 dice values or 30 if there eixsts a sequence of 5 dice
+        values in the hand. The method will check if the conditions are met
+        and award points accordingly.
+        """
+        super().score(hand, Rules.LG_STRAIGHT_LISTS, Rules.LG_STRAIGHT_PTS)
+
+class Yahtzee(Three_Of_A_Kind):
+    """
+    Any hand that contains 5 dice rolls of the same number qualifies as a
+    Yahtzee. The score is equal to 50 points.
+    """
+    def __init__(self, index):
+        super().__init__(index, Rules.YAHTZEE)
+
+    def score(self, hand):
+        super().score(hand, Rules.YAHTZEE_STREAK)
+        if self.points > 0:
+            self.points = 50
+
 # STUDENTS: If you create any new classes, add them here.
 
 class Scorecard():
@@ -400,6 +444,8 @@ class Scorecard():
             Rules.FOUR_OF_A_KIND)
         self.categories[Rules.FULL_HOUSE] = Full_House(Rules.FULL_HOUSE)
         self.categories[Rules.SM_STRAIGHT] = Sm_Straight(Rules.SM_STRAIGHT)
+        self.categories[Rules.LG_STRAIGHT] = Lg_Straight(Rules.LG_STRAIGHT)
+        self.categories[Rules.YAHTZEE] = Yahtzee(Rules.YAHTZEE)
         # ...
         # self.categories[Rules.YAHTZEE] = Chance(Rules.YAHTZEE)
         # You can change the class that you create, but do not change
