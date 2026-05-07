@@ -1,7 +1,7 @@
 # a7.py
-# PUT YOUR NETID(S) HERE
-# Sources/people consulted: FILL IN OR WRITE "NONE"
-# PUT DATE YOU COMPLETED THIS HERE
+# Matthew Wong (mew327), Joshua Jung (jj826)
+# Sources/people consulted: None
+# 5/5/2026
 # Skeleton by Tharushi Jayasekara, Leah Perlmutter, Anne Bracy, April 26, 2026
 
 import dice
@@ -162,18 +162,18 @@ class Ones(Category):
     def __init__(self, index, ruleNum = Rules.ONES):
         assert index == ruleNum, "index must be " + str(ruleNum)
         super().__init__(index)
-    '''maybe turn this into a subclass of Chance???'''
+        self.num = ruleNum
 
-    def score(self, hand, num = Rules.ONES):
+    def score(self, hand):
         """
         When Ones is scored, sum the value of all the ones rolled in the hand.
         Also mark the category as filled. Each cateogry can only be used once.
         """
         numRolls = 0
         for x in hand.get_dice():
-            if(x.value == num):
+            if(x.value == self.num):
                 numRolls += 1
-        self.points = numRolls * num
+        self.points = numRolls * self.num
         self.is_filled = True
 
 class Twos(Ones):
@@ -186,12 +186,6 @@ class Twos(Ones):
     def __init__(self, index):
         super().__init__(index, Rules.TWOS)
 
-    def score(self, hand):
-        """
-        When Twos is scored, sum the value of all the twos rolled in the hand.
-        Also mark the category as filled. Each cateogry can only be used once.
-        """
-        super().score(hand, Rules.TWOS)
 
 class Threes(Ones):
     """
@@ -203,13 +197,6 @@ class Threes(Ones):
     def __init__(self, index):
         super().__init__(index, Rules.THREES)
 
-    def score(self, hand):
-        """
-        When Threes is scored, sum the value of all the threes rolled in the
-        hand. Also mark the category as filled. Each cateogry can only be used
-        once.
-        """
-        super().score(hand, Rules.THREES)
 
 class Fours(Ones):
     """
@@ -221,12 +208,6 @@ class Fours(Ones):
     def __init__(self, index):
         super().__init__(index, Rules.FOURS)
 
-    def score(self, hand):
-        """
-        When Fours is scored, sum the value of all the fours rolled in the hand.
-        Also mark the category as filled. Each cateogry can only be used once.
-        """
-        super().score(hand, Rules.FOURS)
 
 class Fives(Ones):
     """
@@ -238,12 +219,6 @@ class Fives(Ones):
     def __init__(self, index):
         super().__init__(index, Rules.FIVES)
 
-    def score(self, hand):
-        """
-        When Fives is scored, sum the value of all the fives rolled in the hand.
-        Also mark the category as filled. Each cateogry can only be used once.
-        """
-        super().score(hand, Rules.FIVES)
 
 class Sixes(Ones):
     """
@@ -255,14 +230,8 @@ class Sixes(Ones):
     def __init__(self, index):
         super().__init__(index, Rules.SIXES)
 
-    def score(self, hand):
-        """
-        When Sixes is scored, sum the value of all the sixes rolled in the hand.
-        Also mark the category as filled. Each cateogry can only be used once.
-        """
-        super().score(hand, Rules.SIXES)
 
-class Three_Of_A_Kind(Chance):
+class Three_Of_A_Kind(Category):
     """
     Any hand that contains at least 3 dice rolls of the same number meets the
     criteria to count for Three of a Kind. The score is the sum of all values in
@@ -270,7 +239,7 @@ class Three_Of_A_Kind(Chance):
     """
     def __init__(self, index, ruleNum = Rules.THREE_OF_A_KIND):
         assert index == ruleNum, "index must be " + str(ruleNum)
-        super(Chance, self).__init__(index)
+        super().__init__(index)
 
     def track(self, hand):
         """
@@ -297,7 +266,8 @@ class Three_Of_A_Kind(Chance):
             if(x >= streak):
                 streakFound = True
         if(streakFound == True):
-            super().score(hand)
+            self.points = hand.score()
+            self.is_filled = True
         else:
             self.points = 0
             self.is_filled = True
@@ -366,9 +336,9 @@ class Sm_Straight(Category):
         Rules.LG_STRAIGHT_SETS, pts = Rules.SM_STRAIGHT_PTS):
         """
         When Small Straight is scored, the score will be 0 if there is
-        not a sequence of 4 dice values or 30 if there exists a sequence of 4
+        no sequence of 4 dice values or 30 if there exists a sequence of 4
         dice values in the hand. The method will check if the conditions are met
-        and score section accordingly.
+        and score the section accordingly.
         """
         values = self.getUniqueNum(hand)
         for set in possibleSets:
